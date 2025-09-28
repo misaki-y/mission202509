@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注文カウンターアプリ</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .container__heading {
+            color: #333;
+            text-align: center;
+        }
+
+        .menuItems {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .menuItems__button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .menuItems__button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .orderSection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .orderSection__heading {
+            color: #333;
+        }
+
+        .orderSection__list {
+            list-style-type: none;
+            padding: 0;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .orderSection__item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e9e9e9;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+        }
+
+        .orderSection__itemName {
+            font-weight: bold;
+        }
+
+        .orderSection__itemCount {
+            color: #555;
+        }
+        
+        .totalSection {
+            text-align: center;
+        }
+        
+        .totalSection__text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d9534f;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="container__heading">🍔 注文カウンター</h1>
+
+        <div class="menuItems">
+            <button class="menuItems__button" data-order-item="0">ハンバーガー (¥500)</button>
+            <button class="menuItems__button" data-order-item="1">ポテト (¥300)</button>
+            <button class="menuItems__button" data-order-item="2">コーラ (¥200)</button>
+            <button class="menuItems__button" data-order-item="3">ナゲット (¥450)</button>
+        </div>
+
+        <hr>
+
+        <div class="orderSection">
+            <h2 class="orderSection__heading">現在の注文</h2>
+            <ul class="orderSection__list" data-order-list>
+            </ul>
+        </div>
+        
+        <hr>
+
+        <div class="totalSection">
+            <p>合計金額: <span class="totalSection__text" data-total-amount>¥0</span></p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const menuButtons = document.querySelectorAll('[data-order-item]');
+            const orderListArea = document.querySelector('[data-order-list]');
+            const totalAmountArea = document.querySelector('[data-total-amount]');
+
+            if (menuButtons.length === 0 || !orderListArea || !totalAmountArea) {
+                return;
+            }
+
+            const menuItems = [
+                { id: 0, name: 'ハンバーガー', price: 500 },
+                { id: 1, name: 'ポテト', price: 300 },
+                { id: 2, name: 'コーラ', price: 200 },
+                { id: 3, name: 'ナゲット', price: 450 }
+            ];
+
+            const orderList = new Map();
+            
+            const renderOrderList = () => {
+                orderListArea.innerHTML = '';
+                orderList.forEach((item, key) => {
+                    const listItem = document.createElement('li');
+                    listItem.classList.add('orderSection__item');
+                    listItem.innerHTML = `
+                        <span class="orderSection__itemName">${key.name}</span>
+                        <span class="orderSection__itemCount"> x ${item.count}</span>
+                    `;
+                    orderListArea.appendChild(listItem);
+                });
+            };
+
+            const updateTotalAmount = () => {
+                let total = 0;
+                orderList.forEach(item => {
+                    total += item.count * item.price;
+                });
+                totalAmountArea.textContent = `¥${total}`;
+            };
+            
+            const updateOrder = (orderItem) => {
+                if (orderList.has(orderItem)) {
+                    orderList.get(orderItem).count++;
+                } else {
+                    orderList.set(orderItem, { count: 1, price: orderItem.price });
+                }
+                renderOrderList();
+                updateTotalAmount();
+            };
+
+            menuButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const orderId = parseInt(e.target.dataset.orderItem);
+                    const orderItem = menuItems.find(item => item.id === orderId);
+                    if (orderItem) {
+                        updateOrder(orderItem);
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

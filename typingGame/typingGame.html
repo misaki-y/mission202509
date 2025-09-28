@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>タイピングゲーム</title>
+    <style>
+        .typingGame {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 32px;
+            max-width: 800px;
+            margin: 0px auto;
+            background-color: #f4f4f4;
+            border-radius: 8px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .typingGame__title {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .typingGame__subtitle {
+            font-size: 19px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .typingGame__textDisplay {
+            font-size: 35px;
+            font-weight: bold;
+            color: #2c3e50;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            padding: 10px;
+            border-bottom: 2px solid #ccc;
+        }
+        
+        .typingGame__textDisplay--complete {
+            color: #27ae60;
+        }
+
+        .typingGame__inputArea {
+            width: 80%;
+            padding: 12px;
+            font-size: 24px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .typingGame__inputArea:focus {
+            border-color: #3498db;
+        }
+
+        .typingGame__stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 24px;
+            font-size: 24px;
+        }
+
+        .typingGame__statItem {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .typingGame__statValue {
+            color: #e74c3c;
+        }
+
+        .typingGame__button {
+            padding: 10px 20px;
+            font-size: 19px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            transition: background-color 0.2s;
+        }
+
+        .typingGame__button:hover {
+            background-color: #27ae60;
+        }
+
+        .sushi {
+            width: 200px;
+            height: 150px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+        
+        .sushigeta {
+            position: relative;
+            background-image: url('./sushi_geta_ita.png');
+            width: 400px;
+            height: 250px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center center;
+        }
+
+        .fadeIn {
+            animation: fadeInAnimation 0.5s ease forwards;
+        }
+ 
+        @keyframes fadeInAnimation {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        .is-hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="typingGame">
+        <h1 class="typingGame__title">タイピングゲーム</h1>
+        <p class="typingGame__subtitle">お手本を正確に素早く打ちましょう！</p>
+        <div class="sushigeta">
+            <img class="sushi" data-sushi />
+        </div>
+        <div class="typingGame__textDisplay" data-text-display>スタートボタンを押してね！</div>
+        <button class="typingGame__button" data-start-button>ゲームスタート</button>
+
+        <input type="text" class="typingGame__inputArea" data-input-area placeholder="ここに文字を入力">
+        
+        <div class="typingGame__stats">
+            <span class="typingGame__statItem">
+                時間: <span class="typingGame__statValue" data-timer>30</span>秒
+            </span>
+        </div>
+    </div>
+
+    <script>
+        (function() {     
+            const textDisplay = document.querySelector('[data-text-display]');
+            const inputArea = document.querySelector('[data-input-area]');
+            const timerDisplay = document.querySelector('[data-timer]');
+            const sushiArea = document.querySelector('[data-sushi]');
+            const startButton = document.querySelector('[data-start-button]');
+            
+            const texts = [
+                ["すし", './sushi_aburi_engawa.png'],
+                ["タイピング", './sushi_nodoguro.png'],
+                ["HTML", './sushi_tai.png'],
+                ["JS", './sushi_tako.png'],
+                ["CSS", './sushi_chutoro.png'],
+                ["すし", './sushi_kinmedai.png'],
+                ["タイピング", './sushi_nodoguro.png'],
+                ["HTML", './sushi_tai.png'],
+                ["JS", './sushi_tako.png'],
+                ["CSS", './sushi_chutoro.png'],
+            ];
+
+            const price = [
+                1000,
+                3000,
+                5000,
+                7000,
+                10000,
+                20000,
+                30000,
+                50000,
+                80000,
+                100000,
+                100000
+            ];
+            
+            let currentTextIndex = 0;
+            let score = 0;
+            let time = 30;
+            let timerId;
+
+            const updateDisplay = () => {
+                const [nextText, nextImage] = texts[currentTextIndex];
+                
+                sushiArea.classList.remove('fadeIn');
+                void sushiArea.offsetWidth; 
+                
+                sushiArea.src = nextImage;
+                textDisplay.textContent = nextText;
+                
+                sushiArea.classList.add('fadeIn');
+            };
+            
+            const startGame = () => {
+                startButton.classList.add('is-hidden');
+                inputArea.disabled = false;
+                
+                currentTextIndex = 0;
+                score = 0;
+                time = 30;
+                timerDisplay.textContent = time;
+
+                updateDisplay();
+                inputArea.value = '';
+                inputArea.focus();
+                
+                timerId = setInterval(() => {
+                    time--;
+                    timerDisplay.textContent = time;
+                    if (time <= 0) {
+                        endGame();
+                    }
+                }, 1000);
+            };
+            
+            const endGame = () => {
+                clearInterval(timerId);
+                inputArea.disabled = true;
+                
+                const finalPrice = price[score];
+                textDisplay.textContent = `ゲーム終了。お会計：${finalPrice}円`;
+                
+                textDisplay.classList.add('typingGame__textDisplay--complete');
+                sushiArea.src = '';
+                sushiArea.classList.remove('fadeIn');
+                startButton.classList.remove('is-hidden');
+                startButton.textContent = 'もう一度プレイ';
+            };
+            
+            inputArea.addEventListener('input', (e) => {
+                const inputText = e.target.value;
+                const currentText = texts[currentTextIndex][0];
+                
+                if (inputText === currentText) {
+                    score++;
+                    currentTextIndex++;
+                    
+                    if (currentTextIndex < texts.length) {
+                        updateDisplay();
+                        inputArea.value = '';
+                    } else {
+                        endGame();
+                    }
+                }
+            });
+
+            startButton.addEventListener('click', startGame);
+        })();  
+    </script>
+</body>
+</html>

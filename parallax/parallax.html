@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルなパララックス</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        .parallax {
+            position: relative;
+            background-color: #f8f8f8;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden
+        }
+        
+        .parallax__item {
+            position: absolute;
+            width: 120%;
+            height: 120%;
+        }
+
+        .parallax__item:first-child {
+            background-image: url(./first.png);
+            transition: transfrom .8s linear .008s;
+        }
+
+        .parallax__item:nth-child(2) {
+            background-image: url(./second.png);
+            background-position: 20px 20px;
+            transition: transfrom .4s linear .004s;
+        }
+
+        .parallax__item:nth-child(3) {
+            background-image: url(./third.png);
+            transition: .10s linear;
+        }
+
+        .definitionList {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            width: 300px;
+            background-color: white;
+            padding: 32px;
+            border: 1px dotted gray;
+            opacity: .8;
+        }
+
+        .definitionList__title, .definitionList__data {
+            margin: 0;
+        }
+        
+        .definitionList__title {
+            font-size: 32px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="parallax" data-parallax-area>
+        <div data-parallax-item class="parallax__item"></div>
+        <div data-parallax-item class="parallax__item"></div>
+        <div data-parallax-item class="parallax__item"></div>
+        <dl class="definitionList">
+            <dt class="definitionList__title">parallax</dt>
+            <dd class="definitionList__data">≪光学≫視差（視点によって，天体や物体の位置が変わって見えること） </dd>
+        </dl>
+    </section>
+<script>
+    (function() {
+        const parallaxArea = document.querySelector('[data-parallax-area]');
+        const parallaxItems = document.querySelectorAll('[data-parallax-item]');
+        if(!parallaxArea || parallaxItems.length == 0 ){
+            return;
+        }
+
+        const xCenter = window.innerWidth / 2;
+        const yCenter = window.innerHeight /2;
+        const parallaxStrength = 30;
+
+        parallaxArea.addEventListener('mousemove' , (e) => {
+            
+            parallaxItems.forEach((item, index) => {
+                const speedFactor = (parallaxItems.length - index) * 5; 
+                const x = (xCenter - e.pageX) /speedFactor;
+                const y = (yCenter - e.pageY) /speedFactor;
+                item.style.transform = `translate(${x}px, ${y}px)`;
+            })
+        })
+    })();
+</script>
+</body>
+</html>

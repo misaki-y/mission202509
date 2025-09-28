@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSVローダー</title>
+    <style>
+        .tableContainer {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table__headerCell, .table__cell {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .table__headerCell {
+            background-color: #f2f2f2;
+            cursor: pointer;
+        }
+        
+        .table__sortSelect {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tableContainer">
+        <h1>CSVファイルを読み込む</h1>
+        <input type="file" data-csv-file accept=".csv">
+        <button data-load-button>読み込む</button>
+        
+        <table class="table">
+            <thead>
+                <tr data-table-head-row></tr>
+            </thead>
+            <tbody data-table-body></tbody>
+        </table>
+    </div>
+
+    <script>
+        (function() {
+            const loadButton = document.querySelector('[data-load-button]');
+            const fileInput = document.querySelector('[data-csv-file]');
+            const tableBody = document.querySelector('[data-table-body]');
+            const tableHeadRow = document.querySelector('[data-table-head-row]');
+            
+            if (!loadButton || !fileInput || !tableBody || !tableHeadRow) {
+                return;
+            }
+
+            const sortBy = (key, order = 'asc') => (a, b) => {
+                let comparison = 0;
+                
+                if (typeof a[key] === 'number') {
+                    comparison = a[key] - b[key];
+                } else if (typeof a[key] === 'string') {
+                    if (a[key] < b[key]) comparison = -1;
+                    if (a[key] > b[key]) comparison = 1;
+                }
+
+                return order === 'desc' ? -comparison : comparison;
+            };
+
+            const renderTable = (data, headers) => {
+                tableBody.innerHTML = '';
+                
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        td.textContent = item[header];
+                        td.classList.add('table__cell');
+                        tr.appendChild(td);
+                    });
+                    tableBody.appendChild(tr);
+                });
+            };
+            
+            loadButton.addEventListener('click', () => {
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    alert('ファイルを選択してください。');
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = (event) => {
+                    const csvText = event.target.result;
+                    const lines = csvText.split('\n').filter(line => line !== '');
+                    
+                    tableBody.innerHTML = '';
+                    tableHeadRow.innerHTML = '';
+
+                    let dataArray = [];
+                    let headers = [];
+
+                    if (lines.length > 0) {
+                        headers = lines[0].split(',');
+                        
+                        headers.forEach(headerText => {
+                            const th = document.createElement('th');
+                            th.classList.add('table__headerCell');
+                            th.innerHTML = `
+                                ${headerText}
+                                <select class="table__sortSelect" data-key="${headerText}" data-sort-select>
+                                    <option value="none">---</option>
+                                    <option value="asc">昇順</option>
+                                    <option value="desc">降順</option>
+                                </select>
+                            `;
+                            tableHeadRow.appendChild(th);
+                        });
+
+                        for (let i = 1; i < lines.length; i++) {
+                            const values = lines[i].split(',');
+                            const obj = {};
+                            headers.forEach((header, index) => {
+                                const num = Number(values[index]);
+                                obj[header] = isNaN(num) ? values[index] : num;
+                            });
+                            dataArray.push(obj);
+                        }
+                        
+                        renderTable(dataArray, headers);
+                    }
+
+                    document.querySelectorAll('[data-sort-select]').forEach(select => {
+                        select.addEventListener('change', (event) => {
+                            const key = event.target.dataset.key;
+                            const order = event.target.value;
+
+                            if (order !== 'none') {
+                                dataArray.sort(sortBy(key, order));
+                                renderTable(dataArray, headers);
+                            }
+                        });
+                    });
+                };
+
+                reader.readAsText(file);
+            });
+        })();
+    </script>
+</body>
+</html>

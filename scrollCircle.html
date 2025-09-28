@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>scrollcircle</title>
+    <style>
+        body {
+            height: 3000px;
+        }
+
+        .circleWrap {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+        }
+
+        .scrollProgressCircle {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.3s ease-out;
+            stroke-linecap: butt;
+        }
+    </style>
+</head>
+<body>
+    <h1>Scroll progree circle</h1>
+    <div class="circleWrap">
+        <svg viewBox="0 0 140 140" width="140" height="140" fill="none"><!-- viewBox：xの最小値 yの最小値 幅 高さの順 -->
+            <circle cx="70" cy="70" r="50" stroke="lightgray" stroke-width="20" /><!-- 背景の円 --><!-- cx,cy=円の中心座標 -->
+            <circle cx="70" cy="70" r="50" stroke="skyblue" stroke-width="20" class="scrollProgressCircle" data-progress-circle />
+        </svg>
+    </div>
+
+<script>
+    (function () {
+        window.addEventListener('DOMContentLoaded', () => {
+            const progressCircle = document.querySelector('[data-progress-circle]');
+            if(!progressCircle) return;
+
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const circumference = 2 * Math.PI * progressCircle.getAttribute('r'); //Math.PIで円周率になるらしい　https://shanabrian.com/web/javascript/circumference-length.php
+            progressCircle.style.strokeDasharray = circumference;
+            if (scrollableHeight <= 0) {
+                    progressCircle.style.strokeDashoffset = 0; // 常に100%表示
+                    return;
+                }
+
+                progressCircle.style.strokeDashoffset = circumference;
+                window.addEventListener('scroll', () => {
+                    const scrollProgress = window.scrollY / scrollableHeight;
+
+                    const offset = circumference * (1 - scrollProgress);
+        
+                    progressCircle.style.strokeDashoffset = offset;
+        
+                });
+        });            
+    })();
+</script>
+</body>
+</html>

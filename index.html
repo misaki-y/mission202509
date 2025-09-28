@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>リンク集</title>
+    <style>
+        .pageList {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .pageList__heading {
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .pageList__list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 20px;
+        }
+
+        .pageList__item {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            transition: box-shadow 0.3s ease-in-out;
+        }
+
+        .pageList__item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .pageList__link {
+            text-decoration: none;
+            color: #333;
+            display: block;
+        }
+
+        .pageList__linkTitle {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .pageList__linkDescription {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="pageList">
+        <h1 class="pageList__heading">index.html</h1>
+        <ul class="pageList__list">
+            <li class="pageList__item">
+                <a href="csvConverter/csvConverter.html" class="pageList__link">
+                    <div class="pageList__linkTitle">CSVファイルの内容をJSONに書き換える</div>
+                    <p class="pageList__linkDescription">FileReaderを使ってファイル読み込み・map(),split()を使用してJSONに変換する</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="parallax/parallax.html" class="pageList__link">
+                    <div class="pageList__linkTitle">パララックス</div>
+                    <p class="pageList__linkDescription">カーソルの位置に合わせて背景が動くパララックス</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="typingGame/typingGame.html" class="pageList__link">
+                    <div class="pageList__linkTitle">寿司⚪︎もどきタイピングゲーム</div>
+                    <p class="pageList__linkDescription">制限時間セットしてカウントダウンするようにした</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="wether/getWetherByPrefecture.html" class="pageList__link">
+                    <div class="pageList__linkTitle">都道府県天気予報</div>
+                    <p class="pageList__linkDescription">SVGの日本地図ホバーでAPIからその日の天気予報を取得</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="checkOrder.html" class="pageList__link">
+                    <div class="pageList__linkTitle">注文カウンター</div>
+                    <p class="pageList__linkDescription">Mapオブジェクト使ってデータの取得・変更</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="csvSort.html" class="pageList__link">
+                    <div class="pageList__linkTitle">csv並び替え</div>
+                    <p class="pageList__linkDescription">CSVファイル読み込んでテーブル作成＆項目ごとにデータを降順、昇順に並び替え</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="modal.html" class="pageList__link">
+                    <div class="pageList__linkTitle">ハーフモーダル</div>
+                    <p class="pageList__linkDescription">https://vaul.emilkowal.ski/みたいなイメージのハーフモーダル実装。touch系の操作にイベント登録したのでSP画面に切り替えないと動かない</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="scrollCircle.html" class="pageList__link">
+                    <div class="pageList__linkTitle">スクロールプログレス</div>
+                    <p class="pageList__linkDescription">スクロール量に合わせてそのプログレスがわかるようなUIパーツつくりたかった</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="todo.html" class="pageList__link">
+                    <div class="pageList__linkTitle">タイマー付きTODO</div>
+                    <p class="pageList__linkDescription">setInterval使って何か実装したかった。✖️TODOアプリつくった。5分以内に完了ボタン押さなかったらタイムアウト</p>
+                </a>
+            </li>
+            <li class="pageList__item">
+                <a href="drawGraph.html" class="pageList__link">
+                    <div class="pageList__linkTitle">横浜の平均気温のグラフ</div>
+                    <p class="pageList__linkDescription">canvas(とchart.js)使ってグラフ描画してみたかった</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+</body>
+</html>

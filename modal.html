@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swipeable Modal</title>
+<style>
+    body.modalOpen {
+        overflow: hidden;
+    }
+
+    .modal {
+        padding: 8px;
+        border-radius: 10px 10px 0 0;
+        width: 100%;
+        max-width: calc(100% - 20px);
+        border: none;
+        box-sizing: border-box;
+        box-shadow: 0 0 10px rgba(136, 136, 136, 1);
+        position: fixed;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%) translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: white;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 50px);
+    }
+
+    .dragHandle {
+        width: 40px;
+        height: 4px;
+        background-color: #ccc;
+        border-radius: 2px;
+        margin: 0 auto 10px;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .modalContent {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+<h1>modaaaaaaaal</h1>
+
+<dialog class="modal" data-modal role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="dragHandle" data-drag-handle></div>
+    <div class="modalContent" data-modal-content>
+        <p>modaaaaaaaal</p>
+        <div style="height: 900px;"></div>
+        <p>the end of modaaaaaaaal</p>
+    </div>
+</dialog>
+
+<button data-button>open modal</button>
+
+<script>
+(function() {
+    const modal = document.querySelector('[data-modal]');
+    const button = document.querySelector('[data-button]');
+    const modalContent = document.querySelector('[data-modal-content]');
+    const body = document.body;
+    const modalOpenClass = 'modalOpen';
+
+    if (!modal || !button || !modalContent) return;
+
+    const CLOSE_VELOCITY_THRESHOLD = 0.3;
+    const TRANSITION_DURATION = 300;
+    const BOTTOM_MARGIN = 20;
+
+    const dragState = {
+        isDragging: false,
+        startY: 0,
+        startTranslateY: 0,
+        startTime: 0
+    };
+
+    const getY =(e)=> {
+        return e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+    }
+
+    const getTranslateY =(element)=> {
+        return new DOMMatrix(window.getComputedStyle(element).transform).m42;
+    }
+
+    const setModalTransition =(duration = TRANSITION_DURATION)=> {
+        modal.style.transition = `transform ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    }
+
+    button.addEventListener('click', () => {
+        modal.showModal();
+        const modalHeight = modal.getBoundingClientRect().height;
+        const visibleY = window.innerHeight - modalHeight - BOTTOM_MARGIN;
+        modal.style.transform = `translateX(-50%) translateY(${visibleY}px)`;
+        body.classList.add(modalOpenClass);
+        modal.setAttribute('aria-hidden', 'false');
+    });
+
+    modal.addEventListener('close', () => {
+        body.classList.remove(modalOpenClass);
+        modal.setAttribute('aria-hidden', 'true');
+    });
+
+    modal.addEventListener('touchstart', (e) => {
+        dragState.isDragging = true;
+        dragState.startY = getY(e);
+        dragState.startTranslateY = getTranslateY(modal);
+        dragState.startTime = Date.now();
+        setModalTransition(0);
+    }, { passive: false });
+
+    modal.addEventListener('touchmove', (e) => {
+        if (!dragState.isDragging) return;
+        e.preventDefault();
+
+        const diffY = getY(e) - dragState.startY;
+        let newTranslateY = dragState.startTranslateY + diffY;
+        const minTranslateY = window.innerHeight - modal.getBoundingClientRect().height - BOTTOM_MARGIN;
+        if (newTranslateY < minTranslateY) newTranslateY = minTranslateY;
+
+        modal.style.transform = `translateX(-50%) translateY(${newTranslateY}px)`;
+    }, { passive: false });
+
+    modal.addEventListener('touchend', (e) => {
+        if (!dragState.isDragging) return;
+        dragState.isDragging = false;
+
+        const currentTranslateY = getTranslateY(modal);
+        const endY = getY(e);
+        const totalDragTime = Date.now() - dragState.startTime;
+        const velocity = (endY - dragState.startY) / totalDragTime;
+
+        const modalHeight = modal.getBoundingClientRect().height;
+        const visibleY = window.innerHeight - modalHeight - BOTTOM_MARGIN;
+        const closeThreshold = visibleY + 50;
+
+        setModalTransition();
+
+        if (currentTranslateY > closeThreshold || velocity > CLOSE_VELOCITY_THRESHOLD) {
+            modal.style.transform = `translateX(-50%) translateY(${window.innerHeight}px)`;
+            setTimeout(() => modal.close(), TRANSITION_DURATION);
+        } else {
+            modal.style.transform = `translateX(-50%) translateY(${visibleY}px)`;
+        }
+    });
+})();
+</script>
+</body>
+</html>
